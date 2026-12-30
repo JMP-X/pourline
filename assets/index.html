@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pourline">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Pourline</title>
+<script src="tint.js"></script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="page">
+  <div class="water" id="water1"></div>
+  <header><button id="back" class="round" aria-label="Back"></button><button id="status"></button><h1 id="title"></h1></header>
+  <main>
+    <section class="view" id="v-scale">
+      <div class="read"><div class="big"><span id="w">0.0</span><small>g</small></div>
+        <dl class="trio"><div><dd id="wt">0:00</dd><dt>time</dt></div><div><dd id="wf">0.0</dd><dt>g/s</dt></div><button id="dose"><dd id="wr"></dd><dt id="wd"></dt></button></dl></div>
+      <canvas id="wchart"></canvas>
+      <div class="keys"><button id="wtare" class="main">Tare</button><button id="wstart">Start</button><button id="wreset" class="ic" aria-label="Reset timer"></button><button id="wsave" class="ic" aria-label="Save brew"></button><button class="sim ic" aria-label="Pour"></button></div>
+    </section>
+    <section class="view scroll" id="v-brew"></section>
+    <section class="view scroll" id="v-shelf"></section>
+    <section class="view scroll" id="v-log"></section>
+    <section class="view scroll" id="v-look"></section>
+    <section class="view scroll" id="v-data"></section>
+  </main>
+</div>
+<div id="run">
+  <div class="water" id="water2"></div>
+  <div class="runtop"><button id="rquit" class="round" aria-label="Leave brew"></button><span id="rconn" class="alert"></span><span id="rname"></span><button id="rskip">Skip setup</button><b id="rtime">0:00</b></div>
+  <div class="read"><h1 id="rhead"></h1><div class="big"><span id="rw">0.0</span><small>g</small></div><p id="rsub"></p></div>
+  <canvas id="tape"></canvas>
+  <ol id="plan"></ol>
+  <div class="keys"><button id="rtare">Tare</button><button id="rgo">Start timer</button><button class="sim ic" aria-label="Pour"></button></div>
+</div>
+<div id="menu"><nav></nav><div id="menufoot"></div></div>
+<button id="menubtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+<div id="veil"><div id="sheet" role="dialog"></div></div>
+<div id="saver" aria-hidden="true"></div>
+<div id="cap" aria-hidden="true"></div>
+<div id="toast" role="status"><span></span><button></button></div>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

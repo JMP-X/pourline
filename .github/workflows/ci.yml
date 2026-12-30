@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: test/requirements.txt
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk-headless libxerial-sqlite-jdbc-java libandroid-json-org-java libslf4j-java
+          pip install -r test/requirements.txt
+          playwright install --with-deps chromium
+      - name: Test
+        run: test/run.sh
+      - name: Keep the screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: build/shots
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - name: Build
+        run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Pourline-debug
+          path: build/Pourline.apk
