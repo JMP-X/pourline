@@ -21,5 +21,5 @@ First public release.
 - Screen saver that shows the time
 - Simulated scale for trying the app without a Dot
 
-[Unreleased]: https://github.com/JMP-X/pourline/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/JMP-X/pourline/releases/tag/v1.0.0
+[Unreleased]: https://github.com/JMP-X/pourline/compare/V1.0.0...HEAD
+[1.0.0]: https://github.com/JMP-X/pourline/releases/tag/V1.0.0

@@ -1,11 +1,12 @@
 """Choosing beans: the pop-up before a brew, the row on the save sheet, and changing them on a saved brew. Data goes through the real Store."""
 import json, os, sqlite3, subprocess, tempfile
 from playwright.sync_api import sync_playwright
+JNI='-Djava.library.path=/usr/lib/jni:/usr/lib/x86_64-linux-gnu/jni:/usr/lib/aarch64-linux-gnu/jni' # where Ubuntu keeps SQLite for Java; other JDKs do not look there
 J='/usr/share/java/'; OUT=tempfile.mkdtemp(); CP=OUT+':'+J+'json-android.jar:'+J+'sqlite-jdbc.jar:'+J+'slf4j-api.jar:'+J+'slf4j-nop.jar'
 subprocess.run(f"javac -nowarn -cp {CP} -d {OUT} $(find test/fakedb test/harness test/fake/android/content test/fake/android/bluetooth test/fake/android/os -name '*.java') src/app/pourline/Store.java",shell=True,check=True,stderr=subprocess.DEVNULL)
 D=tempfile.mkdtemp(); U='file://'+os.getcwd()+'/assets/index.html'
 q=lambda s:(lambda c:(c.execute(s).fetchall(),c.close())[0])(sqlite3.connect(D+'/pourline.db'))
-srv=subprocess.Popen(['java','-cp',CP,'app.pourline.StoreHarness',D],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); port=srv.stdout.readline().strip()
+srv=subprocess.Popen(['java',JNI,'-cp',CP,'app.pourline.StoreHarness',D],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); port=srv.stdout.readline().strip()
 NATIVE="""(()=>{const X=(p,b)=>{const x=new XMLHttpRequest();x.open('POST','http://127.0.0.1:%s'+p,false);x.send(b||'');return x.responseText};
 window.Native=new Proxy({dbLoad:()=>X('/load'),dbWrite:o=>X('/write',o),dark:()=>false,known:()=>false},{get:(t,k)=>t[k]||(()=>undefined)})})()"""%port
 SEED="""(()=>{const B=(id,name,left,s)=>({id,name,roaster:'R',roast:'Medium',date:'',notes:'',bag:250,left,refs:s?[{g:'opus',r:'iced',s,n:''}]:[]});

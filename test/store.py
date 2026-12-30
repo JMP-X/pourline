@@ -2,12 +2,13 @@
 import json, os, sqlite3, subprocess, tempfile, time
 from playwright.sync_api import sync_playwright
 PICK=";if(sheetKind==='beans')($('#sheet .bags .on')||$('#sheet [data-a=none]')).click()" # the app asks for the beans before a brew
+JNI='-Djava.library.path=/usr/lib/jni:/usr/lib/x86_64-linux-gnu/jni:/usr/lib/aarch64-linux-gnu/jni' # where Ubuntu keeps SQLite for Java; other JDKs do not look there
 J='/usr/share/java/'; CP='/tmp/st:'+J+'json-android.jar:'+J+'sqlite-jdbc.jar:'+J+'slf4j-api.jar:'+J+'slf4j-nop.jar'
 os.makedirs('/tmp/st',exist_ok=True)
 subprocess.run(f"javac -nowarn -cp {CP} -d /tmp/st $(find test/fakedb test/harness test/fake/android/content test/fake/android/bluetooth test/fake/android/os -name '*.java') src/app/pourline/Store.java",shell=True,check=True,stderr=subprocess.DEVNULL)
 D=tempfile.mkdtemp(); F=D+'/pourline.db'; procs=[]
 def serve(d):
-    p=subprocess.Popen(['java','-cp',CP,'app.pourline.StoreHarness',d],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); procs.append(p); return p.stdout.readline().strip()
+    p=subprocess.Popen(['java',JNI,'-cp',CP,'app.pourline.StoreHarness',d],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); procs.append(p); return p.stdout.readline().strip()
 NATIVE="""(()=>{const X=(p,b)=>{const x=new XMLHttpRequest();x.open('POST','http://127.0.0.1:%s'+p,false);x.send(b||'');return x.responseText};window.writes=[];window.failWrite='';window.files=[];
 window.Native=new Proxy({dbLoad:()=>X('/load'),dbWrite:o=>{writes.push(JSON.parse(o));return failWrite||X('/write',o)},saveBackup:(n,t)=>files.push([n,t]),dark:()=>false,known:()=>false},{get:(t,k)=>t[k]||(()=>undefined)})})()"""
 U='file://'+os.getcwd()+'/assets/index.html'; O=os.environ.get('SHOTS','build/shots')+'/'; os.makedirs(O,exist_ok=True)

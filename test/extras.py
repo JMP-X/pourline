@@ -2,6 +2,7 @@
 import json, os, sqlite3, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 PICK=";if(sheetKind==='beans')($('#sheet .bags .on')||$('#sheet [data-a=none]')).click()" # the app asks for the beans before a brew
+JNI='-Djava.library.path=/usr/lib/jni:/usr/lib/x86_64-linux-gnu/jni:/usr/lib/aarch64-linux-gnu/jni' # where Ubuntu keeps SQLite for Java; other JDKs do not look there
 J='/usr/share/java/'; OUT=tempfile.mkdtemp(); CP=OUT+':'+J+'json-android.jar:'+J+'sqlite-jdbc.jar:'+J+'slf4j-api.jar:'+J+'slf4j-nop.jar'
 subprocess.run(f"javac -nowarn -cp {CP} -d {OUT} $(find test/fakedb test/harness test/fake/android/content test/fake/android/bluetooth test/fake/android/os -name '*.java') src/app/pourline/Store.java",shell=True,check=True,stderr=subprocess.DEVNULL)
 D=tempfile.mkdtemp(); F=D+'/pourline.db'; U='file://'+os.getcwd()+'/assets/index.html'
@@ -18,7 +19,7 @@ INSERT INTO pours VALUES ('v',0,'Bloom',0,25),('v',1,'Rest',45,100),('m',0,'Wate
 INSERT INTO brews VALUES ('1766500000000','My V60',15,0,93,180,240,4,'nice','Haraaz','','b1','opus',NULL,'{"id":"v","name":"My V60","kind":"v60","dose":15,"ratio":16,"ice":0,"temp":93,"end":180,"pours":[{"n":"Bloom","at":0,"to":25},{"n":"Rest","at":45,"to":100}]}','[60,240]','[[0,0],[160,240]]');
 PRAGMA user_version=2;"""); c.commit(); c.close()
 q=lambda sql:(lambda c:(c.execute(sql).fetchall(),c.close())[0])(sqlite3.connect(F)); adds=lambda i:json.loads(q(f"select adds_json from recipes where id='{i}'")[0][0] or '[]')
-srv=subprocess.Popen(['java','-cp',CP,'app.pourline.StoreHarness',D],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); port=srv.stdout.readline().strip()
+srv=subprocess.Popen(['java',JNI,'-cp',CP,'app.pourline.StoreHarness',D],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); port=srv.stdout.readline().strip()
 NATIVE="""(()=>{const X=(p,b)=>{const x=new XMLHttpRequest();x.open('POST','http://127.0.0.1:%s'+p,false);x.send(b||'');return x.responseText};window.buzz=[];
 window.Native=new Proxy({dbLoad:()=>X('/load'),dbWrite:o=>X('/write',o),vibrate:m=>buzz.push(m),dark:()=>false,known:()=>false},{get:(t,k)=>t[k]||(()=>undefined)})})()"""%port
 try:
